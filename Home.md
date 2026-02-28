@@ -68,12 +68,12 @@ node -e "const s = require('./index.js'); s.executeSiyuanQuery('SELECT * FROM bl
 
 | 页面 | 说明 |
 |------|------|
-| [[命令参考|Command-Reference]] | 所有命令的参数、默认值和示例 |
-| [[写入安全协议|Write-Safety-Protocol]] | 先读后写守卫、版本检查、写入模式 |
-| [[PMF 规范|PMF-Spec]] | 批量编辑用的 Patchable Markdown Format |
-| [[SQL 参考|SQL-Reference]] | 思源 SQLite 表结构、块类型、查询示例 |
-| [[KaTeX 公式规则|KaTeX-Formula-Rules]] | 思源数学公式书写规范 |
-| [[错误恢复|Error-Recovery]] | 常见错误及解决方法 |
+| [命令参考](Command-Reference) | 所有命令的参数、默认值和示例 |
+| [写入安全协议](Write-Safety-Protocol) | 先读后写守卫、版本检查、写入模式 |
+| [PMF 规范](PMF-Spec) | 批量编辑用的 Patchable Markdown Format |
+| [SQL 参考](SQL-Reference) | 思源 SQLite 表结构、块类型、查询示例 |
+| [KaTeX 公式规则](KaTeX-Formula-Rules) | 思源数学公式书写规范 |
+| [错误恢复](Error-Recovery) | 常见错误及解决方法 |
 
 ## 项目结构
 
