@@ -1,96 +1,96 @@
 # siyuan-notes-skill
 
-[Claude Code](https://claude.com/claude-code) skill for [SiYuan Note](https://b3log.org/siyuan/) — search, read, edit and organize your notes via natural language.
+[Claude Code](https://claude.com/claude-code) 的 [思源笔记](https://b3log.org/siyuan/) 技能 —— 通过自然语言搜索、阅读、编辑和组织笔记。
 
-## Features
+## 功能特性
 
-- **Search & Read** — full-text search, document reading with auto-truncation for long docs, section-level reading, in-doc search
-- **Create & Edit** — create documents, append/insert/update/delete blocks, replace sections, batch edit via PMF patches
-- **Structure** — notebook listing, document trees, heading outlines, backlinks, unreferenced docs
-- **Safety** — read-before-write guard, optimistic-lock version check, read-only mode by default
-- **Advanced** — SQL queries against SiYuan's SQLite database, Daily Notes, tasks, bookmarks, tags
+- **搜索与阅读** — 全文搜索、长文档自动截断阅读、章节级阅读、文档内搜索
+- **创建与编辑** — 创建文档、追加/插入/更新/删除块、替换章节、PMF 批量编辑
+- **结构管理** — 笔记本列表、文档树、标题大纲、反向链接、未引用文档
+- **安全保护** — 先读后写守卫、乐观锁版本检查、默认只读模式
+- **高级功能** — SQL 查询思源 SQLite 数据库、每日笔记、任务、书签、标签
 
-## Requirements
+## 环境要求
 
-- **Node.js 18+** (uses built-in `fetch`)
-- **SiYuan kernel** running with API access (local or remote)
+- **Node.js 18+**（使用内置 `fetch`）
+- **思源内核** 运行中且 API 可访问（本地或远程）
 - **Claude Code** CLI
 
-## Quick Start
+## 快速开始
 
-### 1. Install
+### 1. 安装
 
 ```bash
-# Install as Claude Code skill (stable release)
+# 作为 Claude Code 技能安装（稳定版）
 claude mcp add-skill https://github.com/fanxing-6/siyuan-notes-skill/archive/refs/tags/v1.0.5.tar.gz
 
-# Or latest from main branch
+# 或使用 main 分支最新版
 claude mcp add-skill https://github.com/fanxing-6/siyuan-notes-skill
 ```
 
-### 2. Configure
+### 2. 配置
 
-Create `.env` in the skill directory (or set environment variables):
+在技能目录创建 `.env` 文件（或设置环境变量）：
 
 ```bash
 SIYUAN_SERVER=http://127.0.0.1:6806
 SIYUAN_TOKEN=your-api-token
-SIYUAN_ENABLE_WRITE=false   # set to true to enable write operations
+SIYUAN_ENABLE_WRITE=false   # 设为 true 启用写入操作
 ```
 
-### 3. Verify
+### 3. 验证
 
 ```bash
-node index.js check    # connection check
-node index.js version  # kernel version
+node index.js check    # 连接检查
+node index.js version  # 内核版本
 ```
 
-## Usage Examples
+## 使用示例
 
 ```bash
-# Search notes
-node index.js search "project summary" 5
+# 搜索笔记
+node index.js search "项目总结" 5
 
-# Read a document
+# 阅读文档
 node index.js open-doc "20260206204419-vgvxojw" readable
 
-# Create a new document
-printf '## Chapter 1\nContent here' | SIYUAN_ENABLE_WRITE=true node index.js create-doc "notebookID" "My Document"
+# 创建新文档
+printf '## 第一章\n内容' | SIYUAN_ENABLE_WRITE=true node index.js create-doc "笔记本ID" "我的文档"
 
-# Edit a block
-printf 'Updated content' | SIYUAN_ENABLE_WRITE=true node index.js update-block "blockID"
+# 编辑块
+printf '更新内容' | SIYUAN_ENABLE_WRITE=true node index.js update-block "块ID"
 
-# SQL query
+# SQL 查询
 node -e "const s = require('./index.js'); s.executeSiyuanQuery('SELECT * FROM blocks WHERE type=\"d\" LIMIT 5').then(r => console.log(s.formatResults(r)));"
 ```
 
-## Documentation
+## 文档
 
-| Page | Description |
-|------|-------------|
-| [[Command Reference]] | All commands with parameters, defaults, and examples |
-| [[Write Safety Protocol]] | Read-before-write guard, version checking, write patterns |
-| [[PMF Spec]] | Patchable Markdown Format for batch editing |
-| [[SQL Reference]] | SiYuan SQLite schema, block types, query examples |
-| [[KaTeX Formula Rules]] | Math formula writing guidelines for SiYuan |
-| [[Error Recovery]] | Common errors and how to fix them |
+| 页面 | 说明 |
+|------|------|
+| [[命令参考]] | 所有命令的参数、默认值和示例 |
+| [[写入安全协议]] | 先读后写守卫、版本检查、写入模式 |
+| [[PMF 规范]] | 批量编辑用的 Patchable Markdown Format |
+| [[SQL 参考]] | 思源 SQLite 表结构、块类型、查询示例 |
+| [[KaTeX 公式规则]] | 思源数学公式书写规范 |
+| [[错误恢复]] | 常见错误及解决方法 |
 
-## Architecture
+## 项目结构
 
 ```
 siyuan-notes-skill/
-├── index.js           # Core API & CLI entry point
-├── cli.js             # CLI argument parsing
-├── format-utils.js    # Output formatting
-├── lib/               # Internal modules
-│   └── pmf-utils.js   # PMF parsing & patching
-├── SKILL.md           # LLM-facing skill descriptor
-└── docs/              # Detailed documentation
+├── index.js           # 核心 API 和 CLI 入口
+├── cli.js             # CLI 参数解析
+├── format-utils.js    # 输出格式化
+├── lib/               # 内部模块
+│   └── pmf-utils.js   # PMF 解析和补丁
+├── SKILL.md           # 面向 LLM 的技能描述
+└── docs/              # 详细文档
     ├── command-reference.md
     ├── pmf-spec.md
     └── sql-reference.md
 ```
 
-## License
+## 许可证
 
 MIT

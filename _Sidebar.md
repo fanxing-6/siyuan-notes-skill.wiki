@@ -1,15 +1,15 @@
 **siyuan-notes-skill**
 
-- [[Home]]
+- [[首页|Home]]
 
-**Getting Started**
-- [[Command Reference]]
-- [[Write Safety Protocol]]
+**入门**
+- [[命令参考|Command-Reference]]
+- [[写入安全协议|Write-Safety-Protocol]]
 
-**Advanced**
-- [[PMF Spec]]
-- [[SQL Reference]]
-- [[KaTeX Formula Rules]]
+**进阶**
+- [[PMF 规范|PMF-Spec]]
+- [[SQL 参考|SQL-Reference]]
+- [[KaTeX 公式规则|KaTeX-Formula-Rules]]
 
-**Troubleshooting**
-- [[Error Recovery]]
+**故障排除**
+- [[错误恢复|Error-Recovery]]

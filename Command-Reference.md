@@ -1,311 +1,311 @@
-# Command Reference
+# 命令参考
 
-All commands: `node index.js {command} [args]`
+所有命令：`node index.js {command} [args]`
 
-**Prerequisite**: cwd must be the skill directory (where `index.js` is located).
+**前提条件**：工作目录必须是技能目录（`index.js` 所在位置）。
 
 ---
 
-## Read Commands
+## 读取命令
 
-### search — Search notes
+### search — 搜索笔记
 
 ```bash
-node index.js search {keyword} [limit] [type]
+node index.js search {关键词} [数量] [类型]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| keyword | Yes | | Search term |
-| limit | No | 20 | Result count (1-200) |
-| type | No | all | `p` paragraph `h` heading `l` list `c` code `d` document `t` table |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 关键词 | 是 | | 搜索词 |
+| 数量 | 否 | 20 | 结果数量 (1-200) |
+| 类型 | 否 | all | `p` 段落 `h` 标题 `l` 列表 `c` 代码 `d` 文档 `t` 表格 |
 
-Flexible parameter order: `search "AI" 10 h` or `search "AI" h` (omit limit to use default 20)
+参数顺序灵活：`search "AI" 10 h` 或 `search "AI" h`（省略数量则用默认 20）
 
-**Returns**: Formatted text, one result per line with block ID, content, type, time
+**返回**：格式化文本，每行一条结果，包含块 ID、内容、类型、时间
 
 ---
 
-### search-md — Search with Markdown output
+### search-md — 以 Markdown 格式搜索
 
 ```bash
-node index.js search-md {keyword} [limit] [type]
+node index.js search-md {关键词} [数量] [类型]
 ```
 
-Same parameters as `search`. **Returns**: Full Markdown page format
+参数与 `search` 相同。**返回**：完整 Markdown 页面格式
 
 ---
 
-### open-doc — Open document
+### open-doc — 打开文档
 
 ```bash
-node index.js open-doc {docID} [readable|patchable] [--full] [--cursor {blockID}] [--limit-chars {N}] [--limit-blocks {N}]
+node index.js open-doc {文档ID} [readable|patchable] [--full] [--cursor {块ID}] [--limit-chars {N}] [--limit-blocks {N}]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| docID | Yes | | Document block ID |
-| view | No | readable | `readable` = clean Markdown; `patchable` = PMF format |
-| --full | No | | Skip truncation/pagination, output full document |
-| --cursor | No | | Patchable pagination start block ID |
-| --limit-chars | No | 15000 | Readable view character truncation threshold (1000-1000000) |
-| --limit-blocks | No | 50 | Patchable view blocks per page (5-10000) |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 文档ID | 是 | | 文档块 ID |
+| 视图 | 否 | readable | `readable` = 干净 Markdown；`patchable` = PMF 格式 |
+| --full | 否 | | 跳过截断/分页，输出完整文档 |
+| --cursor | 否 | | 分页视图的起点块 ID |
+| --limit-chars | 否 | 15000 | readable 视图字符截断阈值 (1000-1000000) |
+| --limit-blocks | 否 | 50 | patchable 视图每页块数 (5-10000) |
 
-**Returns**:
-- `readable`: YAML header + Markdown body. Long docs auto-truncate to `--limit-chars` with heading outline
-- `patchable`: PMF format with block IDs. Long docs auto-paginate, header includes `partial=true next_cursor={blockID}`
+**返回**：
+- `readable`：YAML 头部 + Markdown 正文。长文档自动截断到 `--limit-chars`，附带标题大纲
+- `patchable`：PMF 格式，含块 ID。长文档自动分页，头部包含 `partial=true next_cursor={块ID}`
 
-**Side effect**: Marks document as "read" and records version snapshot (satisfies write precondition)
+**副作用**：标记文档为"已读"并记录版本快照（满足写入前提条件）
 
-**Environment variables**:
-- `SIYUAN_OPEN_DOC_CHAR_LIMIT`: Override default character truncation threshold
-- `SIYUAN_OPEN_DOC_BLOCK_PAGE_SIZE`: Override default blocks per page
+**环境变量**：
+- `SIYUAN_OPEN_DOC_CHAR_LIMIT`：覆盖默认字符截断阈值
+- `SIYUAN_OPEN_DOC_BLOCK_PAGE_SIZE`：覆盖默认每页块数
 
 ---
 
-### open-section — Read section
+### open-section — 读取章节
 
 ```bash
-node index.js open-section {headingBlockID} [readable|patchable]
+node index.js open-section {标题块ID} [readable|patchable]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| headingBlockID | Yes | | Must be a heading block (type=h) |
-| view | No | readable | `readable` = Markdown; `patchable` = PMF format |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 标题块ID | 是 | | 必须是标题块 (type=h) |
+| 视图 | 否 | readable | `readable` = Markdown；`patchable` = PMF 格式 |
 
-**Returns**:
-- `readable`: YAML header (with scope: section) + Markdown of all blocks under the heading
-- `patchable`: PMF format (header has `partial=true section={headingBlockID}`)
+**返回**：
+- `readable`：YAML 头部（含 scope: section）+ 标题下所有块的 Markdown
+- `patchable`：PMF 格式（头部有 `partial=true section={标题块ID}`）
 
-**Side effect**: Marks document as "read"
+**副作用**：标记文档为"已读"
 
-**Note**: Patchable PMF is marked `partial=true`, cannot be used for apply-patch. Use `replace-section` or `update-block` for editing.
+**注意**：patchable PMF 标记为 `partial=true`，不能用于 apply-patch。编辑请用 `replace-section` 或 `update-block`。
 
 ---
 
-### search-in-doc — Search within document
+### search-in-doc — 在文档内搜索
 
 ```bash
-node index.js search-in-doc {docID} {keyword} [limit]
+node index.js search-in-doc {文档ID} {关键词} [数量]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| docID | Yes | | Document to search |
-| keyword | Yes | | Search keyword |
-| limit | No | 20 | Result count (1-200) |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 文档ID | 是 | | 要搜索的文档 |
+| 关键词 | 是 | | 搜索关键词 |
+| 数量 | 否 | 20 | 结果数量 (1-200) |
 
-**Returns**: Formatted text with block ID, content, type, time
+**返回**：格式化文本，含块 ID、内容、类型、时间
 
-Ideal for quickly locating content in long documents without reading the whole thing.
+适合在长文档中快速定位内容，无需阅读全文。
 
 ---
 
-### notebooks — List notebooks
+### notebooks — 列出笔记本
 
 ```bash
 node index.js notebooks
 ```
 
-No parameters. **Returns**: Numbered list with notebook name, ID, closed status
+无参数。**返回**：编号列表，含笔记本名称、ID、关闭状态
 
 ---
 
-### docs — List documents
+### docs — 列出文档
 
 ```bash
-node index.js docs [notebookID] [limit]
+node index.js docs [笔记本ID] [数量]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| notebookID | No | all | Filter by notebook |
-| limit | No | 200 | Result count (1-2000) |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 笔记本ID | 否 | all | 按笔记本筛选 |
+| 数量 | 否 | 200 | 结果数量 (1-2000) |
 
-**Returns**: Formatted text with document ID (e.g., `[20260206204419-vgvxojw]`)
+**返回**：格式化文本，含文档 ID（如 `[20260206204419-vgvxojw]`）
 
 ---
 
-### headings — Document headings
+### headings — 文档标题
 
 ```bash
-node index.js headings {docID} [level]
+node index.js headings {文档ID} [级别]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| docID | Yes | | |
-| level | No | all | `h1`/`h2`/`h3`/`h4`/`h5`/`h6` (string format, not number) |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 文档ID | 是 | | |
+| 级别 | 否 | all | `h1`/`h2`/`h3`/`h4`/`h5`/`h6`（字符串格式，非数字） |
 
 ---
 
-### blocks — Document child blocks
+### blocks — 文档子块
 
 ```bash
-node index.js blocks {docID} [type]
+node index.js blocks {文档ID} [类型]
 ```
 
-| Parameter | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| docID | Yes | | |
-| type | No | all | `p`/`h`/`l`/`t`/`c` etc. |
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| 文档ID | 是 | | |
+| 类型 | 否 | all | `p`/`h`/`l`/`t`/`c` 等 |
 
-**Returns**: Formatted text with block ID (e.g., `[20260206204442-j76ycfo]`), usable as anchors for append-block / insert-block.
+**返回**：格式化文本，含块 ID（如 `[20260206204442-j76ycfo]`），可作为 append-block / insert-block 的锚点。
 
-Image blocks are marked with `[img]` in the summary.
-
----
-
-### Other read commands
-
-| Command | Signature | Description |
-|---------|-----------|-------------|
-| `doc-children` | `{notebookID} [path]` | List child documents |
-| `doc-tree` | `{notebookID} [path] [depth]` | Document tree (default depth 4) |
-| `doc-tree-id` | `{docID} [depth]` | Document tree by doc ID |
-| `tag` | `{tagName}` | Search by tag |
-| `backlinks` | `{blockID}` | Backlinks |
-| `tasks` | `[status] [days]` | Tasks (`[ ]`/`[x]`/`[-]`, default 7 days) |
-| `daily` | `{start} {end}` | Daily Notes (YYYYMMDD) |
-| `attr` | `{name} [value]` | Query by attribute (`custom-` prefix for custom attrs) |
-| `bookmarks` | `[name]` | Bookmarks |
-| `random` | `{docID}` | Random heading |
-| `recent` | `[days] [type]` | Recent changes (default 7 days) |
-| `unreferenced` | `{notebookID}` | Unreferenced documents |
-| `check` | | Connection check |
-| `version` | | Kernel version |
-| `version-check` | | Skill version check |
+图片块在摘要中标记为 `[img]`。
 
 ---
 
-## Write Commands
+### 其他读取命令
 
-**All write commands require**:
-1. `SIYUAN_ENABLE_WRITE=true` (env var or command prefix)
-2. Prior `open-doc` or `open-section` of the target document
-3. Document must not have been modified by another client since reading
-
-**Exceptions**: `create-doc` and `rename-doc` do not require prior `open-doc`
+| 命令 | 签名 | 说明 |
+|------|------|------|
+| `doc-children` | `{笔记本ID} [路径]` | 列出子文档 |
+| `doc-tree` | `{笔记本ID} [路径] [深度]` | 文档树（默认深度 4） |
+| `doc-tree-id` | `{文档ID} [深度]` | 以文档 ID 展示文档树 |
+| `tag` | `{标签名}` | 按标签搜索 |
+| `backlinks` | `{块ID}` | 反向链接 |
+| `tasks` | `[状态] [天数]` | 任务 (`[ ]`/`[x]`/`[-]`，默认 7 天) |
+| `daily` | `{开始} {结束}` | 每日笔记 (YYYYMMDD) |
+| `attr` | `{名称} [值]` | 按属性查询（自定义属性加 `custom-` 前缀） |
+| `bookmarks` | `[名称]` | 书签 |
+| `random` | `{文档ID}` | 随机标题 |
+| `recent` | `[天数] [类型]` | 最近修改（默认 7 天） |
+| `unreferenced` | `{笔记本ID}` | 未被引用的文档 |
+| `check` | | 连接检查 |
+| `version` | | 内核版本 |
+| `version-check` | | 技能版本检查 |
 
 ---
 
-### create-doc — Create document
+## 写入命令
+
+**所有写入命令需要**：
+1. `SIYUAN_ENABLE_WRITE=true`（环境变量或命令前缀）
+2. 事先对目标文档执行 `open-doc` 或 `open-section`
+3. 文档自读取后未被其他客户端修改
+
+**例外**：`create-doc` 和 `rename-doc` 不需要事先 `open-doc`
+
+---
+
+### create-doc — 创建文档
 
 ```bash
-SIYUAN_ENABLE_WRITE=true node index.js create-doc {notebookID} {title}
+SIYUAN_ENABLE_WRITE=true node index.js create-doc {笔记本ID} {标题}
 ```
 
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| notebookID | Yes | Target notebook |
-| title | Yes | Document title |
-| stdin | No | Initial content (Markdown via stdin) |
+| 参数 | 必需 | 说明 |
+|------|------|------|
+| 笔记本ID | 是 | 目标笔记本 |
+| 标题 | 是 | 文档标题 |
+| stdin | 否 | 初始内容（通过 stdin 传入 Markdown）|
 
 ```bash
-# Empty document
-SIYUAN_ENABLE_WRITE=true node index.js create-doc "notebookID" "My Doc"
+# 空文档
+SIYUAN_ENABLE_WRITE=true node index.js create-doc "笔记本ID" "我的文档"
 
-# With initial content
-printf '## Section 1\nContent' | SIYUAN_ENABLE_WRITE=true node index.js create-doc "notebookID" "My Doc"
-```
-
----
-
-### rename-doc — Rename document
-
-```bash
-SIYUAN_ENABLE_WRITE=true node index.js rename-doc {docID} {newTitle}
-```
-
-Automatically resolves notebook and path from doc ID.
-
----
-
-### update-block — Update block content (auto-split support)
-
-```bash
-printf 'new content' | SIYUAN_ENABLE_WRITE=true node index.js update-block {blockID}
-```
-
-Content via stdin only. If content parses as multiple blocks, automatically performs "first block update + subsequent inserts" with post-write verification.
-
----
-
-### delete-block — Delete single block
-
-```bash
-SIYUAN_ENABLE_WRITE=true node index.js delete-block {blockID}
+# 带初始内容
+printf '## 第一节\n内容' | SIYUAN_ENABLE_WRITE=true node index.js create-doc "笔记本ID" "我的文档"
 ```
 
 ---
 
-### append-block — Append content
+### rename-doc — 重命名文档
 
 ```bash
-printf 'content' | SIYUAN_ENABLE_WRITE=true node index.js append-block {parentID}
+SIYUAN_ENABLE_WRITE=true node index.js rename-doc {文档ID} {新标题}
 ```
 
-`parentID` can be a document ID (append to end) or heading block ID (append to section).
+自动从文档 ID 解析笔记本和路径。
 
 ---
 
-### insert-block — Insert at position
+### update-block — 更新块内容（支持自动拆块）
 
 ```bash
-printf 'content' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --before {blockID}
-printf 'content' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --after {blockID}
-printf 'content' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --parent {blockID}
+printf '新内容' | SIYUAN_ENABLE_WRITE=true node index.js update-block {块ID}
 ```
 
-Three anchor modes: `--before` (insert before), `--after` (insert after), `--parent` (append as child).
+内容仅通过 stdin 传入。若内容解析为多个块，自动执行"首块更新 + 后续插入"并做写后校验。
 
 ---
 
-### replace-section — Replace section content
+### delete-block — 删除单个块
 
 ```bash
-printf 'new content' | SIYUAN_ENABLE_WRITE=true node index.js replace-section {headingID}
-SIYUAN_ENABLE_WRITE=true node index.js replace-section {headingID} --clear
+SIYUAN_ENABLE_WRITE=true node index.js delete-block {块ID}
 ```
-
-Deletes all blocks under the heading, then appends new content. **The heading block itself is preserved** — do not repeat the heading in your new content.
 
 ---
 
-### apply-patch — Apply PMF patch
+### append-block — 追加内容
 
 ```bash
-cat /tmp/doc.pmf | SIYUAN_ENABLE_WRITE=true node index.js apply-patch {docID}
+printf '内容' | SIYUAN_ENABLE_WRITE=true node index.js append-block {父ID}
 ```
 
-Supports: update / delete / reorder / insert. PMF must be complete (missing blocks = deletion). Partial PMF is rejected.
-
-See [[PMF Spec]] for details.
+`父ID` 可以是文档 ID（追加到末尾）或标题块 ID（追加到章节）。
 
 ---
 
-### move-docs-by-id — Move documents
+### insert-block — 在指定位置插入
 
 ```bash
-SIYUAN_ENABLE_WRITE=true node index.js move-docs-by-id {targetID} {sourceIDs}
+printf '内容' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --before {块ID}
+printf '内容' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --after {块ID}
+printf '内容' | SIYUAN_ENABLE_WRITE=true node index.js insert-block --parent {块ID}
 ```
 
-Requires prior `open-doc` of target AND all source documents.
+三种锚点模式：`--before`（在之前插入）、`--after`（在之后插入）、`--parent`（作为子块追加）。
+
+---
+
+### replace-section — 替换章节内容
+
+```bash
+printf '新内容' | SIYUAN_ENABLE_WRITE=true node index.js replace-section {标题ID}
+SIYUAN_ENABLE_WRITE=true node index.js replace-section {标题ID} --clear
+```
+
+删除标题下的所有块，然后追加新内容。**标题块本身保留** —— 新内容中不要重复标题。
+
+---
+
+### apply-patch — 应用 PMF 补丁
+
+```bash
+cat /tmp/doc.pmf | SIYUAN_ENABLE_WRITE=true node index.js apply-patch {文档ID}
+```
+
+支持：更新 / 删除 / 重排 / 插入。PMF 必须完整（缺失块 = 删除）。不完整 PMF 被拒绝。
+
+详见 [[PMF 规范|PMF-Spec]]。
+
+---
+
+### move-docs-by-id — 移动文档
+
+```bash
+SIYUAN_ENABLE_WRITE=true node index.js move-docs-by-id {目标ID} {来源IDs}
+```
+
+需要事先对目标和所有来源文档执行 `open-doc`。
 
 ---
 
 ## JS API (node -e)
 
-For operations not covered by CLI:
+CLI 未覆盖的操作：
 
 ```bash
-# SQL query
+# SQL 查询
 node -e "const s = require('./index.js'); s.executeSiyuanQuery('SELECT * FROM blocks WHERE type=\"d\" LIMIT 5').then(r => console.log(s.formatResults(r)));"
 
-# Get child blocks
-node -e "const s = require('./index.js'); s.getChildBlocks('docID').then(r => console.log(JSON.stringify(r, null, 2)));"
+# 获取子块
+node -e "const s = require('./index.js'); s.getChildBlocks('文档ID').then(r => console.log(JSON.stringify(r, null, 2)));"
 
-# Create sub-document
-SIYUAN_ENABLE_WRITE=true node -e "const s = require('./index.js'); s.createDocWithMd('notebookID', '/Parent/ChildTitle', '# Content').then(r => console.log(JSON.stringify(r)));"
+# 创建子文档
+SIYUAN_ENABLE_WRITE=true node -e "const s = require('./index.js'); s.createDocWithMd('笔记本ID', '/父/子标题', '# 内容').then(r => console.log(JSON.stringify(r)));"
 ```
